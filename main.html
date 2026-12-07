@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Christmas — Advent Calendar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+:root{--pine:#173d32;--pine2:#255746;--cream:#fffaf0;--red:#a83e43;--gold:#e8bd69;--muted:#718078;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#24372f;font-family:'DM Sans',sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 15%,#e7efdf 0 8%,transparent 9%),radial-gradient(circle at 88% 82%,#f4e5d6 0 9%,transparent 10%),var(--cream)}
+.auth-card{width:min(430px,100%);background:var(--paper);padding:42px;border:1px solid #e8e1d4;border-radius:24px;box-shadow:0 18px 60px #24453612}
+.brand{text-align:center;margin-bottom:30px}.brand-mark{font-size:38px}.brand h1{font:700 34px 'Playfair Display',serif;color:var(--pine);margin:8px 0 4px}.brand p{margin:0;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px;color:#43564d}input{width:100%;padding:13px 14px;border:1px solid #dcded5;border-radius:10px;background:white;outline:none}input:focus{border-color:var(--pine2);box-shadow:0 0 0 3px #24574618}
+.primary{border:0;background:var(--pine);color:white;padding:13px 18px;border-radius:10px;font-weight:700;width:100%;margin-top:22px;transition:.2s}.primary:hover{background:var(--pine2);transform:translateY(-1px)}
+.switch{text-align:center;margin:22px 0 0;color:var(--muted);font-size:14px}.text-btn{border:0;background:none;color:var(--red);font-weight:700;padding:4px}
+.error{color:#a83e43;font-size:13px;margin-top:12px;min-height:18px}
+.hidden{display:none!important}
+.app{max-width:1160px;margin:auto;padding:24px 28px 50px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}.mini-brand{font:700 25px 'Playfair Display',serif;color:var(--pine)}.mini-brand span{font-family:'DM Sans';font-size:19px}.user-area{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}.logout{border:1px solid #d9dfd7;background:transparent;padding:8px 12px;border-radius:9px;color:var(--pine);font-weight:600}
+.welcome{background:var(--pine);color:#fffaf0;border-radius:20px;padding:25px 30px;margin-bottom:22px;position:relative;overflow:hidden}.welcome:after{content:'✦';position:absolute;right:35px;top:-22px;font-size:110px;color:#ffffff12}.welcome h2{font:600 28px 'Playfair Display',serif;margin:0 0 5px}.welcome p{margin:0;color:#d4e0d8;font-size:14px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid #e5e2d8;margin-bottom:22px;overflow-x:auto}.tab{border:0;background:transparent;padding:13px 17px;color:var(--muted);font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}.tab.active{color:var(--pine);border-color:var(--gold)}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}.card{background:var(--paper);border:1px solid #e9e5dc;border-radius:18px;padding:24px;box-shadow:0 8px 25px #213c2b08}.card h3{font:600 22px 'Playfair Display',serif;margin:0 0 5px;color:var(--pine)}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.tree-card{text-align:center;min-height:490px;display:flex;flex-direction:column;align-items:center}.tree-stage{position:relative;width:290px;height:360px;margin:12px auto 8px;isolation:isolate}
+.tree-shape{position:absolute;z-index:1;left:18px;right:18px;top:43px;bottom:18px;background:linear-gradient(110deg,#2f7956 0%,#1e5b40 48%,#174332 100%);clip-path:polygon(50% 0,61% 20%,56% 20%,73% 40%,66% 40%,88% 62%,79% 62%,100% 86%,59% 86%,59% 100%,41% 100%,41% 86%,0 86%,21% 62%,12% 62%,34% 40%,27% 40%,44% 20%,39% 20%);filter:drop-shadow(0 10px 8px #173d3230)}
+.trunk{position:absolute;z-index:0;width:38px;height:42px;background:#80563c;bottom:0;left:calc(50% - 19px);border-radius:3px}
+.star{position:absolute;z-index:3;width:50px;height:47.5px;top:7.375px;left:calc(50% - 25px);display:block;overflow:visible;transition:.4s}.star polygon{fill:#66746b;transition:fill .4s}.star.lit{filter:drop-shadow(0 0 10px #ffd76b)}.star.lit polygon{fill:#ffd76b}
+.garland-cord{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.garland-cord path{fill:none;stroke:#87552f;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+.light{position:absolute;z-index:3;width:8px;height:8px;border-radius:50%;background:#d9ddda;border:1px solid #f4f5f2;transform:translate(-50%,-50%);transition:background .3s,box-shadow .3s,border-color .3s}
+.light.lit{border-color:var(--bulb);background:var(--bulb);box-shadow:0 0 8px 2px var(--bulb-glow);animation:twinkle 2s infinite alternate}
+@keyframes twinkle{to{filter:brightness(1.25)}}
+.progress{width:100%;max-width:310px;margin:8px auto 0}.progress-line{height:8px;background:#e9eee7;border-radius:10px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--gold);transition:.3s}.progress-text{font-size:12px;color:var(--muted);margin-top:7px}
+.gifts{width:100%;text-align:left;border-top:1px solid #eee9df;margin-top:16px;padding-top:14px}.gifts h4{margin:0 0 9px;color:var(--pine);font-size:14px}.gift-item{background:#f7f4eb;border-radius:9px;padding:9px 11px;font-size:13px;margin:6px 0}.gift-item b{color:var(--red)}
+.task-list{display:grid;gap:9px}.task-row{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:13px 14px;border:1px solid #eeeae1;border-radius:12px;background:white}.day{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.04em}.task-name{font-weight:600;font-size:14px}.task-row.done{background:#f1f6ef;border-color:#d9e6d8}.task-row.done .task-name{text-decoration:line-through;color:#819087}.complete{border:1px solid #d6dfd6;background:#fff;color:var(--pine);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}.task-row.locked{opacity:.55}.task-row.locked .complete{background:#f1f1ee;border-color:#e4e4df;color:#8b958f}.complete:disabled{background:#e1eadf;border-color:#e1eadf;color:#50705a;cursor:default}
+.connection-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.search-row{display:flex;gap:8px}.search-row input{flex:1;min-width:0}.search-row button,.send{border:0;background:var(--pine);color:white;border-radius:9px;padding:0 15px;font-weight:700}.result-list{margin-top:15px;display:grid;gap:9px}.user-result{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #eee9df;border-radius:10px}.user-result small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.send{padding:8px 11px;font-size:12px}.gift-form{display:flex;flex-direction:column;gap:10px;margin-top:14px}.gift-form input{padding:10px}.empty{font-size:13px;color:var(--muted);padding:16px;text-align:center;background:#f8f6f0;border-radius:10px}
+@media(max-width:760px){.app{padding:17px 14px 35px}.grid,.connection-layout{grid-template-columns:1fr}.welcome{padding:22px}.welcome h2{font-size:24px}.card{padding:18px}.tree-card{min-height:auto}.topbar{align-items:flex-start}.user-area{font-size:12px}.task-row{grid-template-columns:52px 1fr auto;gap:7px;padding:11px 9px}.complete{padding:7px}.auth-card{padding:30px 24px}}
+</style>
+</head>
+<body>
+<section id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><div class="brand-mark">🎄</div><h1>Little Christmas</h1><p>A little joy, one day at a time.</p></div>
+    <form id="loginForm">
+      <label for="loginName">Username</label><input id="loginName" autocomplete="username" placeholder="Your name" required>
+      <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
+      <div id="loginError" class="error"></div><button class="primary">Log in</button>
+    </form>
+    <form id="signupForm" class="hidden">
+      <label for="signupName">Name</label><input id="signupName" autocomplete="username" placeholder="What should we call you?" required>
+      <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password" required>
+      <label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it again" required>
+      <div id="signupError" class="error"></div><button class="primary">Create account</button>
+    </form>
+    <p class="switch" id="loginSwitch">New here? <button class="text-btn" id="showSignup" type="button">Create an account</button></p>
+    <p class="switch hidden" id="signupSwitch">Already have an account? <button class="text-btn" id="showLogin" type="button">Log in</button></p>
+  </div>
+</section>
+<main id="application" class="app hidden">
+  <header class="topbar"><div class="mini-brand">Little Christmas <span>✦</span></div><div class="user-area"><span>Welcome, <b id="currentUser"></b></span><button class="logout" id="logout">Log out</button></div></header>
+  <section class="welcome"><h2>Your December of little joys</h2><p>Complete a task each day, light up your tree, and share a little festive cheer.</p></section>
+  <nav class="tabs">
+    <button class="tab active" data-tab="treePanel">🎄 My tree</button>
+    <button class="tab" data-tab="tasksPanel">☃️ Daily tasks</button>
+    <button class="tab" data-tab="connectionsPanel">🎁 Connections</button>
+  </nav>
+  <section id="treePanel" class="panel active">
+    <div class="grid">
+      <article class="card tree-card"><h3>Your Christmas tree</h3><p class="sub">Every completed task brings a little light.</p>
+        <div class="tree-stage"><svg class="star" id="treeStar" viewBox="2.45 0 95.1 90.45" aria-hidden="true"><polygon points="50,0 61.23,34.55 97.55,34.55 68.17,55.9 79.39,90.45 50,69.1 20.61,90.45 31.83,55.9 2.45,34.55 38.77,34.55"/></svg><div class="tree-shape"></div><div class="trunk"></div><svg class="garland-cord" viewBox="0 0 290 360" aria-hidden="true"><path id="cordPath"></path></svg><div id="lights"></div></div>
+        <div class="progress"><div class="progress-line"><div class="progress-fill" id="progressFill"></div></div><div class="progress-text" id="progressText">0 of 25 lights glowing</div></div>
+        <div class="gifts"><h4>Gifts waiting under your tree</h4><div id="receivedGifts"></div></div>
+      </article>
+      <article class="card"><h3>A little note</h3><p class="sub">Your advent calendar, your pace.</p><p style="line-height:1.8;color:#52645b;font-size:14px">There are 25 little tasks waiting for you. Head to <b>Daily tasks</b> and mark each one complete when you're done. Your tree will glow a little brighter with every check-in.</p><p style="font-size:26px;margin-top:28px">✨ &nbsp; 🕯️ &nbsp; ❄️</p></article>
+    </div>
+  </section>
+  <section id="tasksPanel" class="panel">
+    <article class="card"><h3>Your 25-day advent calendar</h3><p class="sub">Tick off a task to light up its matching bulb on your tree.</p><div class="task-list" id="taskList"></div></article>
+  </section>
+  <section id="connectionsPanel" class="panel">
+    <div class="connection-layout">
+      <article class="card"><h3>Find your people</h3><p class="sub">Search for someone with an account and send them a little gift.</p><div class="search-row"><input id="userSearch" placeholder="Search by name…"><button id="searchButton">Search</button></div><div class="result-list" id="searchResults"><div class="empty">Search for a user to get started.</div></div></article>
+      <article class="card"><h3>Send a little joy</h3><p class="sub">Choose a person and leave them a festive surprise.</p><div id="giftRecipient" class="empty">Select someone from your search results.</div><form class="gift-form" id="giftForm"><input id="giftMessage" maxlength="100" placeholder="Write a short gift note…" required><button class="primary" style="margin-top:0">Send gift 🎁</button></form><div id="giftFeedback" class="error"></div></article>
+    </div>
+  </section>
+</main>
+<script>
+const KEY='littleChristmasUsers_v1';
+const getUsers=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+const saveUsers=users=>localStorage.setItem(KEY,JSON.stringify(users));
+let activeUser=null, selectedRecipient=null;
+const $=id=>document.getElementById(id);
+function switchAuth(signup){$('loginForm').classList.toggle('hidden',signup);$('signupForm').classList.toggle('hidden',!signup);$('loginSwitch').classList.toggle('hidden',signup);$('signupSwitch').classList.toggle('hidden',!signup);$('loginError').textContent='';$('signupError').textContent=''}
+$('showSignup').onclick=()=>switchAuth(true);$('showLogin').onclick=()=>switchAuth(false);
+$('signupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('signupName').value.trim(),pass=$('signupPassword').value,confirm=$('confirmPassword').value;const users=getUsers();const key=name.toLowerCase();if(name.length<2){$('signupError').textContent='Please enter a name with at least 2 characters.';return}if(pass.length<4){$('signupError').textContent='Use at least 4 characters for your password.';return}if(pass!==confirm){$('signupError').textContent='Those passwords do not match. Try again.';return}if(users[key]){$('signupError').textContent='That username is already taken.';return}users[key]={name,password:pass,completed:[],gifts:[]};saveUsers(users);$('signupForm').reset();switchAuth(false);$('loginName').value=name;$('loginError').textContent='Account created! You can log in now.'});
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=$('loginName').value.trim(),pass=$('loginPassword').value,user=getUsers()[name.toLowerCase()];if(!user||user.password!==pass){$('loginError').textContent='That username or password is incorrect. Please try again.';return}activeUser=name.toLowerCase();$('loginPassword').value='';showApp()});
+$('logout').onclick=()=>{activeUser=null;$('application').classList.add('hidden');$('auth').classList.remove('hidden');switchAuth(false)};
+function userData(){return getUsers()[activeUser]}
+function updateUser(mutator){const users=getUsers();mutator(users);saveUsers(users)}
+function showApp(){$('auth').classList.add('hidden');$('application').classList.remove('hidden');$('currentUser').textContent=userData().name;renderAll()}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))}));
+// Bottom row first, then upward; within each row, right to left.
+// Four diagonal garland tiers, bottom-to-top: 9, 7, 5 and 3 bulbs (25 total).
+// Each tier starts at its right edge and proceeds left as the lights are completed.
+const garlandRows=[
+  [[85,78],[76,80],[67,82],[58,83],[50,84],[42,83],[33,82],[24,80],[15,78]],
+  [[81,61],[72,63],[63,65],[54,66],[46,66],[37,65],[28,63],[19,61]],
+  [[68,45],[59,47],[50,48],[41,47],[32,45]],
+  [[58,28],[50,30],[42,28]]
+];
+const positions=garlandRows.flat();
+function renderTree(){const completed=userData().completed;
+const curvePaths=garlandRows.map(row=>{
+  const pts=row.map(([x,y])=>[x*2.9,y*3.6]);
+  if(pts.length<2)return '';
+  let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=1;i<pts.length;i++){
+    const prev=pts[i-1],cur=pts[i];
+    const midX=(prev[0]+cur[0])/2;
+    const midY=(prev[1]+cur[1])/2 + 5;
+    d+=` Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${cur[0].toFixed(1)} ${cur[1].toFixed(1)}`;
+  }
+  return d;
+});
+$('cordPath').setAttribute('d',curvePaths.join(' '));
+const bulbColors=['#ff5b63','#ffd447','#5ed7ff','#ff8ac5','#a7ef72','#b79aff'];$('lights').innerHTML=positions.map(([x,y],i)=>{const color=bulbColors[i%bulbColors.length];return `<span class="light ${completed.includes(i+1)?'lit':''}" style="left:${x}%;top:${y}%;--bulb:${color};--bulb-glow:${color}"></span>`}).join('');const n=completed.length;$('treeStar').classList.toggle('lit',n===25);$('progressFill').style.width=(n/25*100)+'%';$('progressText').textContent=`${n} of 25 lights glowing${n===25?' — your star is shining!':''}`;const gifts=userData().gifts||[];$('receivedGifts').innerHTML=gifts.length?gifts.slice().reverse().map(g=>`<div class="gift-item">🎁 <b>${escapeHTML(g.from)}</b>: ${escapeHTML(g.message)}</div>`).join(''):'<div class="empty">No gifts just yet. Your surprises will appear here!</div>'}
+// Returns the highest day-number (1-25) the user may tick off today.
+// Before December: 0 (all locked). In December: today's date (capped at 25; from the 25th on, everything is open).
+function unlockedUpTo(){const t=new Date();if(t.getMonth()!==11)return 0;return Math.min(t.getDate(),25)}
+function renderTasks(){
+    const tasks = [
+        "One Rosary Mystery",
+        "3 Our Father",
+        "5 Hail Mary",
+        "Say 10 short prayers",
+        "Read a chapter from the Bible",
+        "5 Glory Be",
+        "Practice 5 good deeds",
+        
+    ]
+    const completed=userData().completed;
+    const open=unlockedUpTo();
+    $('taskList').innerHTML=Array.from({length:25},(_,i)=>`<div class="task-row ${completed.includes(i+1)?'done':''}${i+1>open&&!completed.includes(i+1)?' locked':''}"><span class="day">DAY ${String(i+1).padStart(2,'0')}</span><span class="task-name">${tasks[i]}</span><button class="complete" data-day="${i+1}" ${completed.includes(i+1)||i+1>open?'disabled':''}>${completed.includes(i+1)?'✓ Done':(i+1>open?'🔒 Locked':'Complete')}</button></div>`).join('');document.querySelectorAll('.complete:not(:disabled)').forEach(btn=>btn.onclick=()=>{updateUser(users=>{const d=+btn.dataset.day;if(d>unlockedUpTo())return;const list=users[activeUser].completed;if(!list.includes(d))list.push(d)});
+    renderAll()})}
+
+function renderAll(){renderTree();renderTasks()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function searchUsers(){const q=$('userSearch').value.trim().toLowerCase();const users=getUsers();const matches=Object.entries(users).filter(([k,u])=>k!==activeUser&&u.name.toLowerCase().includes(q));$('searchResults').innerHTML=matches.length?matches.map(([k,u])=>`<div class="user-result"><div><b>${escapeHTML(u.name)}</b><small>Little Christmas member</small></div><button class="send" data-user="${escapeHTML(k)}">Send gift</button></div>`).join(''):'<div class="empty">No other users found. Try another name.</div>';document.querySelectorAll('.send').forEach(b=>b.onclick=()=>{selectedRecipient=b.dataset.user;$('giftRecipient').textContent='Gift for '+users[selectedRecipient].name;$('giftFeedback').textContent='';document.querySelectorAll('.send').forEach(x=>x.style.opacity=x===b?'1':'.55')})}
+$('searchButton').onclick=searchUsers;$('userSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchUsers()}});
+$('giftForm').addEventListener('submit',e=>{e.preventDefault();if(!selectedRecipient){$('giftFeedback').textContent='Search for and select someone first.';return}const message=$('giftMessage').value.trim();if(!message)return;updateUser(users=>{if(!users[selectedRecipient].gifts)users[selectedRecipient].gifts=[];users[selectedRecipient].gifts.push({from:users[activeUser].name,message})});$('giftMessage').value='';$('giftFeedback').style.color='#39734b';$('giftFeedback').textContent='Your gift has been sent!';});
+</script>
+</body>
+</html>
