@@ -39,26 +39,19 @@ label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px;color:#4356
 </style>
 </head>
 <body>
-<section id="auth" class="auth-wrap">
+<section id="welcomeScreen" class="auth-wrap">
   <div class="auth-card">
     <div class="brand"><div class="brand-mark">🎄</div><h1>Little Christmas</h1><p>A little joy, one day at a time.</p></div>
-    <form id="loginForm">
-      <label for="loginName">Username</label><input id="loginName" autocomplete="username" placeholder="Your name" required>
-      <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
-      <div id="loginError" class="error"></div><button class="primary">Log in</button>
+    <form id="nameForm">
+      <label for="userName">What should we call you?</label>
+      <input id="userName" autocomplete="name" placeholder="Your name" maxlength="30" required>
+      <div id="nameError" class="error"></div>
+      <button class="primary" type="submit">Let's go!</button>
     </form>
-    <form id="signupForm" class="hidden">
-      <label for="signupName">Name</label><input id="signupName" autocomplete="username" placeholder="What should we call you?" required>
-      <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password" required>
-      <label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it again" required>
-      <div id="signupError" class="error"></div><button class="primary">Create account</button>
-    </form>
-    <p class="switch" id="loginSwitch">New here? <button class="text-btn" id="showSignup" type="button">Create an account</button></p>
-    <p class="switch hidden" id="signupSwitch">Already have an account? <button class="text-btn" id="showLogin" type="button">Log in</button></p>
   </div>
 </section>
 <main id="application" class="app hidden">
-  <header class="topbar"><div class="mini-brand">Little Christmas <span>✦</span></div><div class="user-area"><span>Welcome, <b id="currentUser"></b></span><button class="logout" id="logout">Log out</button></div></header>
+  <header class="topbar"><div class="mini-brand">Little Christmas <span>✦</span></div><div class="user-area"><span>Welcome, <b id="currentUser"></b></span><button class="logout" id="changeUser">Change user</button></div></header>
   <section class="welcome"><h2>Your December of little joys</h2><p>Complete a task each day, light up your tree, and share a little festive cheer.</p></section>
   <nav class="tabs">
     <button class="tab active" data-tab="treePanel">🎄 My tree</button>
@@ -80,25 +73,70 @@ label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px;color:#4356
   </section>
   <section id="connectionsPanel" class="panel">
     <div class="connection-layout">
-      <article class="card"><h3>Find your people</h3><p class="sub">Search for someone with an account and send them a little gift.</p><div class="search-row"><input id="userSearch" placeholder="Search by name…"><button id="searchButton">Search</button></div><div class="result-list" id="searchResults"><div class="empty">Search for a user to get started.</div></div></article>
+      <article class="card"><h3>Find your people</h3><p class="sub">Search for another calendar name on this computer and send them a little gift.</p><div class="search-row"><input id="userSearch" placeholder="Search by name…"><button id="searchButton">Search</button></div><div class="result-list" id="searchResults"><div class="empty">Search for a user to get started.</div></div></article>
       <article class="card"><h3>Send a little joy</h3><p class="sub">Choose a person and leave them a festive surprise.</p><div id="giftRecipient" class="empty">Select someone from your search results.</div><form class="gift-form" id="giftForm"><input id="giftMessage" maxlength="100" placeholder="Write a short gift note…" required><button class="primary" style="margin-top:0">Send gift 🎁</button></form><div id="giftFeedback" class="error"></div></article>
     </div>
   </section>
 </main>
 <script>
 const KEY='littleChristmasUsers_v1';
+const NAME_KEY='littleChristmasCurrentName';
 const getUsers=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
 const saveUsers=users=>localStorage.setItem(KEY,JSON.stringify(users));
 let activeUser=null, selectedRecipient=null;
 const $=id=>document.getElementById(id);
-function switchAuth(signup){$('loginForm').classList.toggle('hidden',signup);$('signupForm').classList.toggle('hidden',!signup);$('loginSwitch').classList.toggle('hidden',signup);$('signupSwitch').classList.toggle('hidden',!signup);$('loginError').textContent='';$('signupError').textContent=''}
-$('showSignup').onclick=()=>switchAuth(true);$('showLogin').onclick=()=>switchAuth(false);
-$('signupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('signupName').value.trim(),pass=$('signupPassword').value,confirm=$('confirmPassword').value;const users=getUsers();const key=name.toLowerCase();if(name.length<2){$('signupError').textContent='Please enter a name with at least 2 characters.';return}if(pass.length<4){$('signupError').textContent='Use at least 4 characters for your password.';return}if(pass!==confirm){$('signupError').textContent='Those passwords do not match. Try again.';return}if(users[key]){$('signupError').textContent='That username is already taken.';return}users[key]={name,password:pass,completed:[],gifts:[]};saveUsers(users);$('signupForm').reset();switchAuth(false);$('loginName').value=name;$('loginError').textContent='Account created! You can log in now.'});
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=$('loginName').value.trim(),pass=$('loginPassword').value,user=getUsers()[name.toLowerCase()];if(!user||user.password!==pass){$('loginError').textContent='That username or password is incorrect. Please try again.';return}activeUser=name.toLowerCase();$('loginPassword').value='';showApp()});
-$('logout').onclick=()=>{activeUser=null;$('application').classList.add('hidden');$('auth').classList.remove('hidden');switchAuth(false)};
+
+function showWelcome(){
+  $('application').classList.add('hidden');
+  $('welcomeScreen').classList.remove('hidden');
+  $('userName').value='';
+  $('nameError').textContent='';
+}
+function openUser(name){
+  const key=name.trim().toLowerCase();
+  if(!key) return;
+  const users=getUsers();
+  if(!users[key]){
+    users[key]={name:name.trim(),completed:[],gifts:[]};
+    saveUsers(users);
+  }
+  activeUser=key;
+  localStorage.setItem(NAME_KEY,key);
+  showApp();
+}
+$('nameForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('userName').value.trim();
+  if(name.length<2){
+    $('nameError').textContent='Please enter a name with at least 2 characters.';
+    return;
+  }
+  openUser(name);
+});
+$('changeUser').onclick=()=>{
+  activeUser=null;
+  localStorage.removeItem(NAME_KEY);
+  showWelcome();
+};
 function userData(){return getUsers()[activeUser]}
 function updateUser(mutator){const users=getUsers();mutator(users);saveUsers(users)}
-function showApp(){$('auth').classList.add('hidden');$('application').classList.remove('hidden');$('currentUser').textContent=userData().name;renderAll()}
+function showApp(){
+  $('welcomeScreen').classList.add('hidden');
+  $('application').classList.remove('hidden');
+  $('currentUser').textContent=userData().name;
+  renderAll();
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const savedKey=localStorage.getItem(NAME_KEY);
+  const users=getUsers();
+  if(savedKey && users[savedKey]){
+    activeUser=savedKey;
+    showApp();
+  }else{
+    localStorage.removeItem(NAME_KEY);
+    showWelcome();
+  }
+});
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))}));
 // Bottom row first, then upward; within each row, right to left.
 // Four diagonal garland tiers, bottom-to-top: 9, 7, 5 and 3 bulbs (25 total).
@@ -136,7 +174,25 @@ function renderTasks(){
         "Say 10 short prayers",
         "Read a chapter from the Bible",
         "5 Glory Be",
-        "Practice 5 good deeds",
+        "Show gratitude for 5 things in life",
+        "Limit your desire for 4 things",
+        "Attend the Holy Mass",
+        "Say the Apostles' Creed 5 times",
+        "Help your parents",
+        "Pray the Divine Mercy Chaplet",
+        "Pray for your teachers",
+        "Help your friends",
+        "Recite Psalms 91",
+        "Recite the 1st Station of the Cross",
+        "Pray for an ailing patient",
+        "Recite Psalms 51",
+        "Recite Psalms 23",
+        "Help your friends",
+        "Recite the prayer 'Oh Holy Spirit, come and fill me!'",
+        "Compliment 5 people",
+        "Recite the Memorare",
+        "Take part in the Holy Mass",
+        "Help at home"
         
     ]
     const completed=userData().completed;
@@ -146,7 +202,7 @@ function renderTasks(){
 
 function renderAll(){renderTree();renderTasks()}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function searchUsers(){const q=$('userSearch').value.trim().toLowerCase();const users=getUsers();const matches=Object.entries(users).filter(([k,u])=>k!==activeUser&&u.name.toLowerCase().includes(q));$('searchResults').innerHTML=matches.length?matches.map(([k,u])=>`<div class="user-result"><div><b>${escapeHTML(u.name)}</b><small>Little Christmas member</small></div><button class="send" data-user="${escapeHTML(k)}">Send gift</button></div>`).join(''):'<div class="empty">No other users found. Try another name.</div>';document.querySelectorAll('.send').forEach(b=>b.onclick=()=>{selectedRecipient=b.dataset.user;$('giftRecipient').textContent='Gift for '+users[selectedRecipient].name;$('giftFeedback').textContent='';document.querySelectorAll('.send').forEach(x=>x.style.opacity=x===b?'1':'.55')})}
+function searchUsers(){const q=$('userSearch').value.trim().toLowerCase();const users=getUsers();const matches=Object.entries(users).filter(([k,u])=>k!==activeUser&&u.name.toLowerCase().includes(q));$('searchResults').innerHTML=matches.length?matches.map(([k,u])=>`<div class="user-result"><div><b>${escapeHTML(u.name)}</b><small>Little Christmas calendar</small></div><button class="send" data-user="${escapeHTML(k)}">Send gift</button></div>`).join(''):'<div class="empty">No other users found. Try another name.</div>';document.querySelectorAll('.send').forEach(b=>b.onclick=()=>{selectedRecipient=b.dataset.user;$('giftRecipient').textContent='Gift for '+users[selectedRecipient].name;$('giftFeedback').textContent='';document.querySelectorAll('.send').forEach(x=>x.style.opacity=x===b?'1':'.55')})}
 $('searchButton').onclick=searchUsers;$('userSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchUsers()}});
 $('giftForm').addEventListener('submit',e=>{e.preventDefault();if(!selectedRecipient){$('giftFeedback').textContent='Search for and select someone first.';return}const message=$('giftMessage').value.trim();if(!message)return;updateUser(users=>{if(!users[selectedRecipient].gifts)users[selectedRecipient].gifts=[];users[selectedRecipient].gifts.push({from:users[activeUser].name,message})});$('giftMessage').value='';$('giftFeedback').style.color='#39734b';$('giftFeedback').textContent='Your gift has been sent!';});
 </script>
